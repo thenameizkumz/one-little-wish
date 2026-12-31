@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#110826"><title>One Little Wish</title>
+<style>
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 67%,#482152,#160930 62%);color:#ffebd8;text-align:center;font:17px/1.5 system-ui,sans-serif}
+main{max-width:24em;padding:25px}h1{font-size:1.65em}svg{width:70px;filter:drop-shadow(0 0 18px #ff71a6aa)}button{border:2px solid #ffd6cf;background:#ff94b4;color:#310f36;font:inherit;border-radius:8px;padding:.5em 1em}
+</style><main><svg viewBox="0 0 12 12"><path fill="#ff749c" d="M1 2h4v1h2V2h4v1h1v4h-1v1h-1v1H9v1H8v1H7v1H5v-1H4v-1H3V9H2V8H1V7H0V3h1z"/><path fill="#fff3d2" d="M2 3h2v1H3v1H2z"/></svg><h1>One little wish</h1><p id="info">Opening your surprise…</p><button hidden onclick="location.reload()">Try again</button></main>
+<script>
+async function openGift(){
+ const info=document.getElementById('info');
+ const keyPart=location.hash.slice(1);
+ if(!/^[\w-]{43}$/.test(keyPart)){info.textContent='This gift needs the complete private link. Open the original message and tap the link again.';return}
+ try{
+ if(!crypto.subtle)throw Error('secure');
+ const key=await crypto.subtle.importKey('raw',Uint8Array.from(atob(keyPart.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt']);
+ const res=await fetch('./gift.bin',{cache:'no-cache',credentials:'omit',referrerPolicy:'no-referrer'});
+ if(!res.ok)throw Error('fetch');
+ const payload=new Uint8Array(await res.arrayBuffer());
+ const data=await crypto.subtle.decrypt({name:'AES-GCM',iv:payload.slice(0,12)},key,payload.slice(12));
+ const html=new TextDecoder().decode(data);
+ document.open();document.write(html);document.close();
+ }catch(e){
+ info.textContent=e.name==='OperationError'?'This link doesn’t match the gift. Ask for the original private link.':'The gift couldn’t load. Check your connection and open the link in Safari or Chrome.';
+ document.querySelector('button').hidden=false
+ }}
+window.addEventListener('hashchange',()=>location.reload());openGift()
+</script></html>
