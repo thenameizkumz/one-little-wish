@@ -14,7 +14,7 @@ async function openGift(){
  try{
  if(!crypto.subtle)throw Error('secure');
  const key=await crypto.subtle.importKey('raw',Uint8Array.from(atob(keyPart.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt']);
- progress.hidden=false;const res=await fetch('./gift.bin?v=year-two',{cache:'no-cache',credentials:'omit',referrerPolicy:'no-referrer'});
+ progress.hidden=false;const res=await fetch('./gift.bin?v=keepsake',{cache:'no-cache',credentials:'omit',referrerPolicy:'no-referrer'});
  if(!res.ok)throw Error('fetch');
  let payload;
  if(res.body&&res.body.getReader){
